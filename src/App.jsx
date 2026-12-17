@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { FEATURES, PHENOTYPES, STRATEGIES, classify, strategyFromPlan, cell, profile } from "./model.js";
+import { FEATURES, MIN_FEATURES, PHENOTYPES, STRATEGIES, classify, strategyFromPlan, cell, profile } from "./model.js";
 
-const EXAMPLE = { age_at_surgery: "5.2", height_ft: "3", height_in: "7", weight_lb: "40.5", asa: "2", n_comorbidities: "1", major_cobb: "74",
+const EXAMPLE = { age_at_surgery: "5.2", height_ft: "3", height_in: "7", weight_lb: "40.5", asa: "2", major_cobb: "74",
   kyphosis: "52", coronal_balance: "16", sagittal_balance: "18", ambulatory_ord: "1" };
 const EMPTY = { ...Object.fromEntries(FEATURES.map((f) => [f.key, ""])), height_ft: "", height_in: "", weight_lb: "" };
 
@@ -18,12 +18,11 @@ function bmiFrom(v) {
 const byKey = Object.fromEntries(FEATURES.map((f) => [f.key, f]));
 
 const GROUPS = [
-  { title: "Patient", keys: ["age_at_surgery", "height", "weight", "asa", "n_comorbidities", "ambulatory_ord"] },
+  { title: "Patient", keys: ["age_at_surgery", "height", "weight", "asa", "ambulatory_ord"] },
   { title: "Radiographs", keys: ["major_cobb", "kyphosis", "coronal_balance", "sagittal_balance"] },
 ];
 const HELP = {
   age_at_surgery: "At the planned index procedure",
-  n_comorbidities: "Distinct diagnoses, excluding scoliosis",
   kyphosis: "Maximum thoracic kyphosis",
   coronal_balance: "C7 plumb line to CSVL, absolute",
   sagittal_balance: "C7 plumb line to posterior S1; positive = anterior",
@@ -180,11 +179,11 @@ function ResultPanel({ res, S }) {
       <aside className="result" id="result" aria-live="polite">
         <div className="result-head pending">
           <span className="result-kicker">Result</span>
-          <span className="progress">{res.observed} / 9 entered</span>
+          <span className="progress">{res.observed} / {FEATURES.length} entered</span>
         </div>
         <div className="result-body">
-          <p className="placeholder">Enter at least 6 of the 9 preoperative variables to assign a phenotype.</p>
-          <div className="progress-track"><span style={{ width: `${(res.observed / 6) * 100 > 100 ? 100 : (res.observed / 6) * 100}%` }} /></div>
+          <p className="placeholder">Enter at least {MIN_FEATURES} of the {FEATURES.length} preoperative variables to assign a phenotype.</p>
+          <div className="progress-track"><span style={{ width: `${Math.min(100, (res.observed / MIN_FEATURES) * 100)}%` }} /></div>
         </div>
       </aside>
     );
@@ -207,7 +206,7 @@ function ResultPanel({ res, S }) {
         {!c.reportable && <p className="caution">Only {c.n} registry patients had this combination. Estimates are unstable.</p>}
         <dl className={`outcomes${c.reportable ? "" : " faint"}`}>
           <Outcome label="Unplanned return to OR" v={c.upror} unit="%" />
-          <Outcome label="Major complication (MCDS ≥ 3b)" v={c.major} unit="%" />
+          <Outcome label="Major complication (MCDS ≥ 3a)" v={c.major} unit="%" />
           <Outcome label="EOSQ-24 change" v={c.deosq} unit=" pts" signedVal />
         </dl>
         <p className="fine">Observed registry rates with 95% CI. EOSQ-24 from {c.eosq_n} paired scores; mean major Cobb change {fmt(c.dcobb)}°.</p>
@@ -233,7 +232,7 @@ function MobileBar({ res }) {
   return (
     <a href="#result" className={`mobile-bar${res.ok ? ` ph-${res.best}` : ""}`}>
       {res.ok ? <><span>Phenotype</span><strong>{PHENOTYPES[res.best].name}</strong></>
-        : <><span>Result</span><strong>{res.observed} / 9 variables entered</strong></>}
+        : <><span>Result</span><strong>{res.observed} / {FEATURES.length} variables entered</strong></>}
       <span className="arrow" aria-hidden="true">↓</span>
     </a>
   );
@@ -314,12 +313,12 @@ function Breakdown({ res, values }) {
   const top = res.drivers.filter((d) => d.gain > 0).slice(0, 3);
   const a = profile(res.best), b = profile(res.second);
   const show = (k, v) => (k === "ambulatory_ord" ? ({ 1: "Ambulatory", 0.5: "Limited", 0: "Non-amb." }[v] ?? "–")
-    : fmt(v, k === "asa" || k === "n_comorbidities" ? 0 : 1));
+    : fmt(v, k === "asa" ? 0 : 1));
   return (
     <section className="panel" aria-labelledby="why">
       <div className="panel-head"><div>
         <h2 id="why">Why this phenotype</h2>
-        <p className="sub">Mean Gower distance to each registry phenotype, based on {res.observed} of 9 variables. Lower is closer.</p>
+        <p className="sub">Mean Gower distance to each registry phenotype, based on {res.observed} of {FEATURES.length} variables. Lower is closer.</p>
       </div></div>
       <div className="why-grid">
       <div className="dist">

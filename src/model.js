@@ -6,7 +6,6 @@ export const FEATURES = [
   { key: "age_at_surgery", label: "Age at surgery", unit: "yr", step: 0.1, min: 0, max: 21 },
   { key: "bmi", label: "Body-mass index", unit: "kg/m²", step: 0.1, min: 8, max: 60 },
   { key: "asa", label: "ASA class", unit: "", step: 1, min: 1, max: 5, options: [1, 2, 3, 4] },
-  { key: "n_comorbidities", label: "Comorbidities", unit: "count", step: 1, min: 0, max: 40 },
   { key: "major_cobb", label: "Major Cobb angle", unit: "°", step: 1, min: 5, max: 180 },
   { key: "kyphosis", label: "Maximum kyphosis", unit: "°", step: 1, min: -60, max: 180 },
   { key: "coronal_balance", label: "Coronal balance", unit: "mm", step: 1, min: 0, max: 150 },
@@ -15,6 +14,9 @@ export const FEATURES = [
     { value: 1, label: "Ambulatory" }, { value: 0.5, label: "Limited / household" },
     { value: 0, label: "Non-ambulatory" }] },
 ];
+
+// Minimum number of entered variables needed to assign a phenotype.
+export const MIN_FEATURES = 5;
 
 export const PHENOTYPES = {
   1: { name: "Young Ambulatory", short: "Young ambulatory", color: "p1",
@@ -33,11 +35,11 @@ export const STRATEGIES = {
   5: { name: "Growing rods to pelvis", desc: "VEPTR/TGR or MCGR with pelvic fixation" },
 };
 
-// Calibrated on 5-fold cross-validation against the Ward cluster labels (n = 3,005).
+// Calibrated on 5-fold cross-validation (mean of 10 repeats) against the Ward cluster labels (n = 3,005).
 export const CONFIDENCE = [
-  { band: "high", min: 0.15, agreement: 97.6, label: "High" },
-  { band: "moderate", min: 0.05, agreement: 74.6, label: "Moderate" },
-  { band: "low", min: -1, agreement: 61.7, label: "Low" },
+  { band: "high", min: 0.15, agreement: 96.0, label: "High" },
+  { band: "moderate", min: 0.05, agreement: 73.7, label: "Moderate" },
+  { band: "low", min: -1, agreement: 52.6, label: "Low" },
 ];
 
 const F = M.features;
@@ -45,7 +47,7 @@ const F = M.features;
 export function classify(values) {
   const x = F.map((k) => (values[k] === "" || values[k] == null || Number.isNaN(+values[k]) ? null : +values[k]));
   const observed = x.map((v, j) => (v == null ? -1 : j)).filter((j) => j >= 0);
-  if (observed.length < 6) return { ok: false, observed: observed.length };
+  if (observed.length < MIN_FEATURES) return { ok: false, observed: observed.length };
   const perFeature = {};
   const dist = [1, 2, 3].map((k) => {
     const q = M.quantiles[String(k)];
