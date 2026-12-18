@@ -7,16 +7,14 @@ export const FEATURES = [
   { key: "bmi", label: "Body-mass index", unit: "kg/m²", step: 0.1, min: 8, max: 60 },
   { key: "asa", label: "ASA class", unit: "", step: 1, min: 1, max: 5, options: [1, 2, 3, 4] },
   { key: "major_cobb", label: "Major Cobb angle", unit: "°", step: 1, min: 5, max: 180 },
-  { key: "kyphosis", label: "Maximum kyphosis", unit: "°", step: 1, min: -60, max: 180 },
-  { key: "coronal_balance", label: "Coronal balance", unit: "mm", step: 1, min: 0, max: 150 },
-  { key: "sagittal_balance", label: "Sagittal balance", unit: "mm", step: 1, min: -150, max: 150 },
+  { key: "kyphosis", label: "Thoracic kyphosis", unit: "°", step: 1, min: -60, max: 180 },
   { key: "ambulatory_ord", label: "Ambulatory status", unit: "", options: [
     { value: 1, label: "Ambulatory" }, { value: 0.5, label: "Limited / household" },
     { value: 0, label: "Non-ambulatory" }] },
 ];
 
 // Minimum number of entered variables needed to assign a phenotype.
-export const MIN_FEATURES = 5;
+export const MIN_FEATURES = 4;
 
 export const PHENOTYPES = {
   1: { name: "Young Ambulatory", short: "Young ambulatory", color: "p1",
@@ -37,9 +35,9 @@ export const STRATEGIES = {
 
 // Calibrated on 5-fold cross-validation (mean of 10 repeats) against the Ward cluster labels (n = 3,005).
 export const CONFIDENCE = [
-  { band: "high", min: 0.15, agreement: 96.0, label: "High" },
-  { band: "moderate", min: 0.05, agreement: 73.7, label: "Moderate" },
-  { band: "low", min: -1, agreement: 52.6, label: "Low" },
+  { band: "high", min: 0.15, agreement: 94.9, label: "High" },
+  { band: "moderate", min: 0.05, agreement: 69.2, label: "Moderate" },
+  { band: "low", min: -1, agreement: 55.2, label: "Low" },
 ];
 
 const F = M.features;

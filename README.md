@@ -14,13 +14,14 @@ Research use only. Not externally validated; not a medical device.
 
 ## How it works
 - `src/model.json` holds aggregate parameters only: winsorization limits (1st/99th pct) per variable,
-  per-phenotype quantile grids (1st-99th pct, 99 points) for the eight input variables, phenotype
+  per-phenotype quantile grids (1st-99th pct, 99 points) for the six input variables, phenotype
   medians, and the Table 4 phenotype x strategy outcome grid. No patient-level rows.
 - `src/model.js` assigns a patient to the phenotype with the smallest mean Gower distance to that
-  phenotype's distribution (approximates the held-out-site assignment rule). Needs >= 5 of 8 variables.
-  Comorbidity count was one of the nine variables used to derive the clusters but is not an app input.
-  5-fold CV agreement with the Ward labels (mean of 10 repeats): 86.2% overall; 96.0% (high confidence,
-  relative margin >= 0.15), 73.7% (moderate, 0.05-0.15), 52.6% (low, < 0.05).
+  phenotype's distribution (approximates the held-out-site assignment rule). Needs >= 4 of 6 variables.
+  Comorbidity count, coronal balance and sagittal balance were among the nine variables used to derive the
+  clusters but are not app inputs.
+  5-fold CV agreement with the Ward labels (mean of 10 repeats): 86.8% overall; 94.9% (high confidence,
+  relative margin >= 0.15), 69.2% (moderate, 0.05-0.15), 55.2% (low, < 0.05).
 - Planned surgery -> strategy cluster by rule (traction -> Traction-assisted; fusion -> Fusion;
   growing rods + pelvic fixation -> Growing rods to pelvis; VEPTR/TGR; otherwise MCGR).
   Agrees with the actual surgical cluster in 96% of registry patients.

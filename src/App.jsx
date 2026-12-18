@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { FEATURES, MIN_FEATURES, PHENOTYPES, STRATEGIES, classify, strategyFromPlan, cell, profile } from "./model.js";
 
 const EXAMPLE = { age_at_surgery: "5.2", height_ft: "3", height_in: "7", weight_lb: "40.5", asa: "2", major_cobb: "74",
-  kyphosis: "52", coronal_balance: "16", sagittal_balance: "18", ambulatory_ord: "1" };
+  kyphosis: "52", ambulatory_ord: "1" };
 const EMPTY = { ...Object.fromEntries(FEATURES.map((f) => [f.key, ""])), height_ft: "", height_in: "", weight_lb: "" };
 
 // BMI (kg/m²) from height in feet + inches and weight in pounds; null until both are valid.
@@ -19,13 +19,10 @@ const byKey = Object.fromEntries(FEATURES.map((f) => [f.key, f]));
 
 const GROUPS = [
   { title: "Patient", keys: ["age_at_surgery", "height", "weight", "asa", "ambulatory_ord"] },
-  { title: "Radiographs", keys: ["major_cobb", "kyphosis", "coronal_balance", "sagittal_balance"] },
+  { title: "Radiographs", keys: ["major_cobb", "kyphosis"] },
 ];
 const HELP = {
   age_at_surgery: "At the planned index procedure",
-  kyphosis: "Maximum thoracic kyphosis",
-  coronal_balance: "C7 plumb line to CSVL, absolute",
-  sagittal_balance: "C7 plumb line to posterior S1; positive = anterior",
 };
 const METRICS = {
   upror: { label: "Unplanned return to OR", short: "UPROR", unit: "%", domain: [0, 60], ticks: [0, 10, 20, 30, 40, 50, 60] },

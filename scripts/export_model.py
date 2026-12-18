@@ -5,7 +5,7 @@ OUT=sys.argv[2] if len(sys.argv)>2 else "src/model.json"
 MAJOR_MCDS={"3a","3b","4a","4b","5"}   # major complication = MCDS >= 3a, within 2 years of index
 df=pd.read_csv(D+"analysis_dataset.csv").merge(pd.read_csv(D+"clusters.csv"),on="pid")
 df["ambulatory_ord"]=df.ambulatory.map({"Non-ambulatory":0.0,"Limited":0.5,"Ambulatory":1.0})
-F=["age_at_surgery","bmi","asa","major_cobb","kyphosis","coronal_balance","sagittal_balance","ambulatory_ord"]
+F=["age_at_surgery","bmi","asa","major_cobb","kyphosis","ambulatory_ord"]
 d=df.dropna(subset=["P_cluster"]); y=d.P_cluster.astype(int).values; X=d[F].values.astype(float)
 lo=np.nanpercentile(X,1,axis=0); hi=np.nanpercentile(X,99,axis=0)
 Xc=np.clip(X,lo,hi)
