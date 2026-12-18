@@ -26,9 +26,10 @@ const HELP = {
 };
 const METRICS = {
   upror: { label: "Unplanned return to OR", short: "UPROR", unit: "%", domain: [0, 60], ticks: [0, 10, 20, 30, 40, 50, 60] },
-  major: { label: "Major complication", short: "Major complication", unit: "%", domain: [0, 60], ticks: [0, 10, 20, 30, 40, 50, 60] },
+  complication: { label: "Complication (MCDS ≥ IIIa or UPROR)", short: "Complication", unit: "%", domain: [0, 60], ticks: [0, 10, 20, 30, 40, 50, 60] },
   deosq: { label: "EOSQ-24 change", short: "EOSQ-24 change", unit: " pts", domain: [-15, 20], ticks: [-15, -10, -5, 0, 5, 10, 15, 20] },
 };
+const MIN_EOSQ_N = 30; // paired EOSQ-24 scores needed to report a cell's change
 const fmt = (v, d = 1) => (v == null ? "–" : Number(v).toFixed(d));
 const signed = (v) => (v == null ? "–" : (v > 0 ? "+" : "") + Number(v).toFixed(1));
 
@@ -203,23 +204,24 @@ function ResultPanel({ res, S }) {
         {!c.reportable && <p className="caution">Only {c.n} registry patients had this combination. Estimates are unstable.</p>}
         <dl className={`outcomes${c.reportable ? "" : " faint"}`}>
           <Outcome label="Unplanned return to OR" v={c.upror} unit="%" />
-          <Outcome label="Major complication (MCDS ≥ 3a)" v={c.major} unit="%" />
-          <Outcome label="EOSQ-24 change" v={c.deosq} unit=" pts" signedVal />
+          <Outcome label="Complication (MCDS ≥ IIIa or UPROR)" v={c.complication} unit="%" />
+          <Outcome label="EOSQ-24 change" v={c.deosq} unit=" pts" signedVal
+            missing={c.eosq_n < MIN_EOSQ_N ? `not reported (${c.eosq_n} paired scores, < ${MIN_EOSQ_N})` : undefined} />
         </dl>
-        <p className="fine">Observed registry rates with 95% CI. EOSQ-24 from {c.eosq_n} paired scores; mean major Cobb change {fmt(c.dcobb)}°.</p>
+        <p className="fine">Observed registry rates with 95% CI, day 1–730 after surgery. Every UPROR also counts as a complication. EOSQ-24 from {c.eosq_n} paired scores; mean major Cobb change {fmt(c.dcobb)}°.</p>
       </div>
     </aside>
   );
 }
 
-function Outcome({ label, v, unit, signedVal }) {
+function Outcome({ label, v, unit, signedVal, missing }) {
   const f = signedVal ? signed : fmt;
   return (
     <div className="outcome">
       <dt>{label}</dt>
       <dd>
         <span className="val">{v ? f(v[0]) : "–"}<small>{unit.trim()}</small></span>
-        <span className="ci">{v ? `${f(v[1])} to ${f(v[2])}` : "not estimable"}</span>
+        <span className="ci">{v ? `${f(v[1])} to ${f(v[2])}` : missing || "not estimable"}</span>
       </dd>
     </div>
   );
@@ -257,7 +259,7 @@ function ForestChart({ P, alt, S, metric }) {
           return (
             <g key={s} className={s === S ? "frow sel" : "frow"}>
               <text x={14} y={y - 2} className="flabel">{STRATEGIES[s].name}</text>
-              <text x={14} y={y + 14} className="fn">n = {c.n}{!c.reportable ? " · too few" : ""}</text>
+              <text x={14} y={y + 14} className="fn">{metric === "deosq" ? `EOSQ n = ${c.eosq_n}${c.eosq_n < MIN_EOSQ_N ? " · not reported" : ""}` : `n = ${c.n}${!c.reportable ? " · too few" : ""}`}</text>
               {a && <g className="alt"><line x1={x(a[1])} x2={x(a[2])} y1={y + 8} y2={y + 8} /><circle cx={x(a[0])} cy={y + 8} r={4} /></g>}
               {v && <g className={c.reportable ? "est" : "est faint"}>
                 <line x1={x(v[1])} x2={x(v[2])} y1={y} y2={y} />

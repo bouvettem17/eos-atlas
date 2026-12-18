@@ -1,7 +1,7 @@
 # EOS Atlas — Early-Onset Scoliosis Phenotype & Outcomes (PSSG0379)
 
 React (Vite) app that assigns a child with early-onset scoliosis to one of the three PSSG0379 patient
-phenotypes and shows two-year registry outcomes (UPROR, major complication MCDS >=3a, EOSQ-24 change)
+phenotypes and shows two-year registry outcomes (UPROR, complication = MCDS >= IIIa or UPROR, EOSQ-24 change)
 for each surgical-strategy cluster.
 
 Research use only. Not externally validated; not a medical device.
@@ -27,5 +27,7 @@ Research use only. Not externally validated; not a medical device.
   Agrees with the actual surgical cluster in 96% of registry patients.
 - `scripts/export_model.py` regenerates `model.json` from the pipeline outputs (`analysis_dataset.csv`,
   `clusters.csv`, `complications_clean.csv`, `Table4_PxS_outcomes.csv`). Re-run it if the clustering is re-run:
-  `python scripts/export_model.py "../Cluster Analysis/out" src/model.json`. It computes the major complication
-  rate itself (MCDS 3a/3b/4a/4b/5), because `Table4_PxS_outcomes.csv` still uses the older >=3b definition.
+  `python scripts/export_model.py "../Cluster Analysis/out" src/model.json`. It computes UPROR and complication
+  rates itself from `complications_clean.csv` using the PSSG0379 outcome definitions (window day 1-730;
+  complication = MCDS 3a/3b/4a/4b/5 or any UPROR), because `Table4_PxS_outcomes.csv` uses older definitions.
+  EOSQ-24 change is reported only for cells with >= 30 paired scores.
